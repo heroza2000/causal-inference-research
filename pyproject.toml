@@ -21,6 +21,7 @@ research = [
     "statsmodels>=0.14",
     "matplotlib>=3.8",
     "networkx>=3.2",
+    "yfinance>=0.2.40",
 ]
 dev = [
     "pytest>=8.0",
@@ -32,7 +33,10 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src", "tests"]
+# "." puts the project root on sys.path so tests can share helpers via
+# `from tests.test_features import ...`. Listing "tests" instead would put
+# the directory itself on the path and break that import.
+pythonpath = ["src", "."]
 addopts = "-q --strict-markers"
 filterwarnings = ["error::RuntimeWarning"]
 

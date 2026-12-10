@@ -14,6 +14,10 @@ Four modules, each with one job:
     Supervised-learning alignment that makes label leakage structurally hard.
 ``universe``
     The equity symbols this research covers. Imports nothing.
+``data``
+    Price loading with per-ticker caching and validation on every read.
+``features``
+    Trailing-only features, proved leak-free by the tests.
 
 The working rule for this project: a number without an interval is not a
 result, and an estimator that has never been run against a known truth is not
@@ -21,6 +25,14 @@ yet evidence of anything.
 """
 
 from causal.align import make_supervised, verify_alignment
+from causal.data import (
+    FetchReport,
+    PriceDataError,
+    fetch_universe,
+    load_panel,
+    load_prices,
+)
+from causal.features import FEATURE_COLUMNS, build_features, build_panel_features
 from causal.diagnose import (
     LookaheadReport,
     LookaheadViolation,
@@ -74,4 +86,14 @@ __all__ = [
     # universe
     "UNIVERSE",
     "single_names",
+    # data
+    "FetchReport",
+    "PriceDataError",
+    "load_prices",
+    "fetch_universe",
+    "load_panel",
+    # features
+    "FEATURE_COLUMNS",
+    "build_features",
+    "build_panel_features",
 ]

@@ -36,7 +36,7 @@ The unadjusted estimate is off by 0.71 and its interval excludes the truth.
 That gap is the whole point: it is what adjustment is buying, measured rather
 than asserted.
 
-## The four modules
+## The modules
 
 | Module | Job |
 | --- | --- |
@@ -44,6 +44,33 @@ than asserted.
 | `estimate` | `diff_in_means`, `ols_adjust`, `ipw`, `aipw`, `iv_2sls`, all returning an `EffectEstimate` with a standard error |
 | `diagnose` | Checks that can fail: temporal lookahead, covariate balance, propensity overlap |
 | `align` | `make_supervised`, which makes label leakage structurally hard rather than merely discouraged |
+| `universe` | The equity symbols under study. Imports nothing, so it can be reused anywhere |
+| `data` | Price loading, per-ticker caching, and schema validation on every read |
+| `features` | Trailing-only features, proved leak-free by the tests rather than by inspection |
+
+## Getting real data
+
+```bash
+python scripts/fetch_prices.py            # 10y daily bars -> data/raw/prices/
+```
+
+Resumable — cached tickers are skipped, so re-running after a dropped
+connection picks up where it stopped. Failures are reported per ticker rather
+than silently dropped, because a universe that quietly shrinks from 84 names
+to 61 changes what a cross-sectional result means.
+
+```python
+from causal import load_panel, build_panel_features, single_names
+
+panel = load_panel(single_names())
+features = build_panel_features(panel)   # MultiIndex: (ticker, date)
+```
+
+Features are ratios and z-scores, never price levels, so they are comparable
+across names — a test asserts that multiplying every price by a constant
+leaves them unchanged. Nothing is pooled across tickers, since a
+cross-sectional transform computed over the whole panel mixes information
+across dates, which is lookahead wearing a different hat.
 
 ### Designs and what they prove
 
