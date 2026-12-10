@@ -43,10 +43,10 @@ tell a working estimator from a plausible one.
 5. **Seeds are explicit and local.** `np.random.default_rng(seed)` passed in
    as an argument. No `np.random.seed()`, no module-level global state.
 
-6. **A placeholder that returns a constant is not a pillar.** If a component
-   is not implemented, it must raise `NotImplementedError` — not return a
-   neutral value. A constant folded into a weighted average contributes no
-   information while consuming weight, and nothing downstream can tell.
+6. **A placeholder returns an error, never a neutral value.** If a component
+   is not implemented, raise `NotImplementedError`. A constant folded into a
+   weighted average contributes no information while consuming weight, and
+   nothing downstream can detect it — the output looks like a real estimate.
 
 7. **Fail loudly.** No bare `except:`. No swallowing a `KeyError` and
    returning 0.5. If a schema does not match, that is the bug, and it should

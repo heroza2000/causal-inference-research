@@ -12,6 +12,8 @@ Four modules, each with one job:
     Checks that can fail: temporal lookahead, covariate balance, overlap.
 ``align``
     Supervised-learning alignment that makes label leakage structurally hard.
+``universe``
+    The equity symbols this research covers. Imports nothing.
 
 The working rule for this project: a number without an interval is not a
 result, and an estimator that has never been run against a known truth is not
@@ -41,6 +43,7 @@ from causal.simulate import (
     make_iv,
     make_timeseries,
 )
+from causal.universe import UNIVERSE, single_names
 
 __version__ = "0.1.0"
 
@@ -68,4 +71,7 @@ __all__ = [
     # align
     "make_supervised",
     "verify_alignment",
+    # universe
+    "UNIVERSE",
+    "single_names",
 ]

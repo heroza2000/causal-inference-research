@@ -42,8 +42,8 @@ Four failure modes, in descending order of how often they go unnoticed:
 - Where you can, show it rather than argue it. `causal.diagnose.check_no_lookahead`
   takes a builder and a raw frame and reports violations; run it. If an output
   file exists, check whether a column's distribution is consistent with
-  leakage — a pillar whose values collapse onto two points, or a probability
-  that never crosses 0.5, is evidence.
+  leakage — a model output whose values collapse onto a small number of
+  points, or a probability bounded away from one side of 0.5, is evidence.
 - Distinguish confirmed from suspected, and say which is which.
 - Rank by consequence: a leak that invalidates a headline number comes before
   a cosmetic one.

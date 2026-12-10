@@ -57,7 +57,7 @@ def test_horizon_longer_than_frame_raises(frame):
 
 
 def test_verify_alignment_catches_a_contemporaneous_target(frame):
-    """The ML-Ensemble bug: target taken from the same row as the features."""
+    """Target taken from the same row as the features, not the next one."""
     X = frame[["feat_a", "feat_b"]].iloc[:-1]
     y_wrong = frame["close"].iloc[:-1]  # same row, not the next one
 

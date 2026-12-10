@@ -9,7 +9,6 @@
 *.key
 secrets.toml
 secrets.*
-.streamlit/secrets.toml
 credentials.json
 *_credentials.json
 
@@ -19,7 +18,6 @@ credentials.json
 .venv/
 venv/
 env/
-ml_env/
 *_env/
 .conda/
 
