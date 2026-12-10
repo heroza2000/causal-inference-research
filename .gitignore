@@ -1,0 +1,89 @@
+# ---------------------------------------------------------------------------
+# Secrets. First, because the only reliable protection is never committing
+# them once. If a key has ever been committed, rotate it -- removing the file
+# does not remove it from history.
+# ---------------------------------------------------------------------------
+.env
+.env.*
+*.pem
+*.key
+secrets.toml
+secrets.*
+.streamlit/secrets.toml
+credentials.json
+*_credentials.json
+
+# ---------------------------------------------------------------------------
+# Virtual environments. Never commit an interpreter.
+# ---------------------------------------------------------------------------
+.venv/
+venv/
+env/
+ml_env/
+*_env/
+.conda/
+
+# ---------------------------------------------------------------------------
+# Python build and cache artefacts
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.so
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# ---------------------------------------------------------------------------
+# Data and generated output. Inputs are reproducible from code plus a source;
+# outputs are reproducible from inputs. Neither belongs in git, and both make
+# a cloud-synced folder miserable.
+# ---------------------------------------------------------------------------
+data/raw/*
+data/processed/*
+data/interim/*
+!data/**/.gitkeep
+outputs/
+results/
+figures/
+cache/
+*.parquet
+*.feather
+*.h5
+*.pkl
+*.joblib
+
+# Generated tables. Add specific files back with `git add -f` if a particular
+# result is genuinely a project artefact worth versioning.
+*.csv
+*.xlsx
+!tests/**/*.csv
+
+# ---------------------------------------------------------------------------
+# Notebooks: keep the file, drop the executed state.
+# ---------------------------------------------------------------------------
+.ipynb_checkpoints/
+*-checkpoint.ipynb
+
+# ---------------------------------------------------------------------------
+# Editor and OS noise
+# ---------------------------------------------------------------------------
+.vscode/
+.idea/
+.positron/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# OneDrive sync conflict copies. These appear as near-duplicates and are easy
+# to mistake for real files.
+*- Copy.*
+* - Copy.*
+*-Conflict.*
