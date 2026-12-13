@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 790" width="1140" height="790" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#c8933a"/>
+    </marker>
+    <style>
+      .band  { font-size: 11px; font-weight: 700; letter-spacing: 1.4px; fill: #c8933a; }
+      .btitle{ font-size: 13.5px; font-weight: 700; fill: #f0ebe0; }
+      .bdet  { font-size: 11.5px; fill: #9a9080; }
+      .note  { font-size: 11.5px; fill: #9a9080; }
+      .box   { fill: #1a2234; stroke: #39404f; stroke-width: 1; }
+      .boxdev{ fill: #111827; stroke: #4a5265; stroke-width: 1; stroke-dasharray: 5 4; }
+      .rail  { fill: #172038; stroke: #c8933a; stroke-width: 1.2; }
+      .flow  { stroke: #c8933a; stroke-width: 1.8; fill: none; }
+    </style>
+  </defs>
+
+  <rect width="1140" height="790" fill="#111827"/>
+
+  <text x="40" y="44" font-size="21" font-weight="700" fill="#f0ebe0">Causal research architecture</text>
+  <text x="40" y="68" font-size="13" fill="#9a9080">Every stage is reproducible from cached price data. Nothing is estimated before the guards have run.</text>
+
+  <!-- ============ 1. INGESTION ============ -->
+  <text class="band" x="40" y="122">INGESTION</text>
+  <rect class="box" x="40" y="134" width="252" height="74" rx="6"/>
+  <text class="btitle" x="56" y="160">Price ingestion</text>
+  <text class="bdet"   x="56" y="180">84 US equities, 10 years daily</text>
+  <text class="bdet"   x="56" y="196">resumable, failures recorded</text>
+
+  <rect class="box" x="308" y="134" width="252" height="74" rx="6"/>
+  <text class="btitle" x="324" y="160">Per-ticker cache</text>
+  <text class="bdet"   x="324" y="180">one file per symbol</text>
+  <text class="bdet"   x="324" y="196">incremental, no silent gaps</text>
+
+  <rect class="box" x="576" y="134" width="252" height="74" rx="6"/>
+  <text class="btitle" x="592" y="160">Schema validation</text>
+  <text class="bdet"   x="592" y="180">ordering, duplicates, positivity</text>
+  <text class="bdet"   x="592" y="196">checked on every read</text>
+
+  <path class="flow" d="M 434 212 L 434 240" marker-end="url(#arrow)"/>
+
+  <!-- ============ 2. FEATURES ============ -->
+  <text class="band" x="40" y="268">FEATURE CONSTRUCTION</text>
+  <rect class="box" x="40" y="280" width="383" height="74" rx="6"/>
+  <text class="btitle" x="56" y="306">Trailing-only features</text>
+  <text class="bdet"   x="56" y="326">16 per row — returns, moving averages, RSI, MACD,</text>
+  <text class="bdet"   x="56" y="342">realised volatility, ATR, volume z-score</text>
+
+  <rect class="box" x="445" y="280" width="383" height="74" rx="6"/>
+  <text class="btitle" x="461" y="306">Leakage guards</text>
+  <text class="bdet"   x="461" y="326">lookahead detection; targets constructed by</text>
+  <text class="bdet"   x="461" y="342">backward shift, so they are always ahead of features</text>
+
+  <path class="flow" d="M 434 358 L 434 386" marker-end="url(#arrow)"/>
+
+  <!-- ============ 3. STRUCTURE ============ -->
+  <text class="band" x="40" y="414">STRUCTURE DISCOVERY</text>
+  <rect class="box" x="40" y="426" width="252" height="74" rx="6"/>
+  <text class="btitle" x="56" y="452">Factor decomposition</text>
+  <text class="bdet"   x="56" y="472">leading components removed</text>
+  <text class="bdet"   x="56" y="488">before any pairwise test</text>
+
+  <rect class="box" x="308" y="426" width="252" height="74" rx="6"/>
+  <text class="btitle" x="324" y="452">Lead-lag tests</text>
+  <text class="bdet"   x="324" y="472">Granger over every ordered pair</text>
+  <text class="bdet"   x="324" y="488">6,006 directed hypotheses</text>
+
+  <rect class="box" x="576" y="426" width="252" height="74" rx="6"/>
+  <text class="btitle" x="592" y="452">False-discovery control</text>
+  <text class="bdet"   x="592" y="472">Benjamini-Hochberg across</text>
+  <text class="bdet"   x="592" y="488">all pairs, not per test</text>
+
+  <path class="flow" d="M 434 504 L 434 532" marker-end="url(#arrow)"/>
+
+  <!-- ============ 4. ESTIMATION ============ -->
+  <text class="band" x="40" y="560">EFFECT ESTIMATION</text>
+  <rect class="box" x="40" y="572" width="252" height="74" rx="6"/>
+  <text class="btitle" x="56" y="598">Backdoor adjustment</text>
+  <text class="bdet"   x="56" y="618">regression, inverse-probability</text>
+  <text class="bdet"   x="56" y="634">weighting, cross-fitted AIPW</text>
+
+  <rect class="box" x="308" y="572" width="252" height="74" rx="6"/>
+  <text class="btitle" x="324" y="598">Instrumental variables</text>
+  <text class="bdet"   x="324" y="618">two-stage least squares with</text>
+  <text class="bdet"   x="324" y="634">instrument-strength reporting</text>
+
+  <rect class="box" x="576" y="572" width="252" height="74" rx="6"/>
+  <text class="btitle" x="592" y="598">Typed results</text>
+  <text class="bdet"   x="592" y="618">every estimate carries a standard</text>
+  <text class="bdet"   x="592" y="634">error and an interval, never a bare number</text>
+
+  <!-- ============ VALIDATION RAIL ============ -->
+  <rect class="rail" x="856" y="134" width="244" height="512" rx="6"/>
+  <text class="band" x="878" y="166">VALIDATION</text>
+  <text class="btitle" x="878" y="196">Synthetic ground truth</text>
+  <text class="bdet" x="878" y="220">Data generators whose true effect</text>
+  <text class="bdet" x="878" y="236">is known by construction:</text>
+  <text class="bdet" x="878" y="258">• confounded / backdoor</text>
+  <text class="bdet" x="878" y="276">• instrumental variable, with an</text>
+  <text class="bdet" x="878" y="292">   unobserved confounder</text>
+  <text class="bdet" x="878" y="310">• autocorrelated series with</text>
+  <text class="bdet" x="878" y="326">   lagged treatment</text>
+
+  <text class="btitle" x="878" y="368">Every estimator is</text>
+  <text class="btitle" x="878" y="386">checked against it</text>
+  <text class="bdet" x="878" y="410">An estimator that cannot recover</text>
+  <text class="bdet" x="878" y="426">a known effect inside tolerance</text>
+  <text class="bdet" x="878" y="442">is wrong, not &#8220;differently</text>
+  <text class="bdet" x="878" y="458">calibrated&#8221;.</text>
+
+  <text class="btitle" x="878" y="500">Deliberately biased</text>
+  <text class="btitle" x="878" y="518">baseline retained</text>
+  <text class="bdet" x="878" y="542">A known-wrong estimator is kept</text>
+  <text class="bdet" x="878" y="558">so the suite can prove adjustment</text>
+  <text class="bdet" x="878" y="574">is doing work.</text>
+
+  <text class="btitle" x="878" y="616">90 tests</text>
+  <text class="bdet" x="878" y="636">run in under three seconds</text>
+
+  <!-- ============ IN DEVELOPMENT ============ -->
+  <text class="band" x="40" y="700" fill="#8b8475">IN DEVELOPMENT</text>
+  <rect class="boxdev" x="40" y="712" width="383" height="56" rx="6"/>
+  <text class="btitle" x="56" y="736" fill="#9a9080">Financial Causal Atlas</text>
+  <text class="bdet"   x="56" y="754">directed graph with regime annotations</text>
+
+  <rect class="boxdev" x="445" y="712" width="383" height="56" rx="6"/>
+  <text class="btitle" x="461" y="736" fill="#9a9080">News representation layer</text>
+  <text class="bdet"   x="461" y="754">relevance scoring for graph updates</text>
+
+  <text class="note" x="856" y="736">Shown dashed because they are</text>
+  <text class="note" x="856" y="752">designed, not yet built.</text>
+</svg>
