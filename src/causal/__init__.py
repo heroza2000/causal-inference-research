@@ -18,6 +18,9 @@ Four modules, each with one job:
     Price loading with per-ticker caching and validation on every read.
 ``features``
     Trailing-only features, proved leak-free by the tests.
+``leadlag``
+    Granger tests for predictive precedence, with the market factor removed
+    first and false discoveries controlled.
 
 The working rule for this project: a number without an interval is not a
 result, and an estimator that has never been run against a known truth is not
@@ -33,6 +36,13 @@ from causal.data import (
     load_prices,
 )
 from causal.features import FEATURE_COLUMNS, build_features, build_panel_features
+from causal.leadlag import (
+    LeadLagResult,
+    benjamini_hochberg,
+    granger_matrix,
+    granger_pair,
+    remove_factors,
+)
 from causal.diagnose import (
     LookaheadReport,
     LookaheadViolation,
@@ -96,4 +106,10 @@ __all__ = [
     "FEATURE_COLUMNS",
     "build_features",
     "build_panel_features",
+    # leadlag
+    "LeadLagResult",
+    "granger_pair",
+    "granger_matrix",
+    "remove_factors",
+    "benjamini_hochberg",
 ]
