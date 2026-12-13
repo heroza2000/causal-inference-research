@@ -36,11 +36,19 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 from causal.leadlag import granger_matrix  # noqa: E402
 from causal.universe import SECTORS  # noqa: E402
 
-SURFACE, INK, INK_2 = "#ffffff", "#191919", "#666666"
-GRID, AXIS = "#e7e7e7", "#c2c2c2"
-LINK = "#257de0"
-EMPTY = "#f2f2f2"
 SANS = ["system-ui", "DejaVu Sans", "Segoe UI", "Helvetica", "Arial"]
+
+# Two themes. "site" samples the live ozaghoinnovations.com palette: the
+# surface and the gold accent are taken from the page itself, and that pair
+# clears the lightness band, chroma floor and 3:1 contrast against its own
+# background, so the figure drops onto the dark page without restyling.
+THEMES = {
+    "light": dict(surface="#ffffff", ink="#191919", ink2="#666666",
+                  axis="#c2c2c2", link="#257de0", empty="#f2f2f2"),
+    "site": dict(surface="#111827", ink="#f0ebe0", ink2="#9a9080",
+                 axis="#39404f", link="#c8933a", empty="#1a2234"),
+}
+T = THEMES["light"]
 
 SECTOR_LABEL = {
     "mega_tech": "Mega tech", "financials": "Financials", "semis": "Semis",
@@ -66,25 +74,25 @@ def sector_order(tickers):
 
 def panel(ax, mat, order, bounds, labels, title, subtitle):
     m = mat.loc[order, order].to_numpy().astype(float)
-    ax.imshow(np.ma.masked_where(m == 0, m), cmap=matplotlib.colors.ListedColormap([LINK]),
+    ax.imshow(np.ma.masked_where(m == 0, m), cmap=matplotlib.colors.ListedColormap([T["link"]]),
               interpolation="nearest", aspect="equal", zorder=2)
-    ax.imshow(np.ones_like(m), cmap=matplotlib.colors.ListedColormap([EMPTY]),
+    ax.imshow(np.ones_like(m), cmap=matplotlib.colors.ListedColormap([T["empty"]]),
               interpolation="nearest", aspect="equal", zorder=1)
 
     for b in bounds:
-        ax.axhline(b - 0.5, color=AXIS, linewidth=0.8, zorder=3)
-        ax.axvline(b - 0.5, color=AXIS, linewidth=0.8, zorder=3)
+        ax.axhline(b - 0.5, color=T["axis"], linewidth=0.8, zorder=3)
+        ax.axvline(b - 0.5, color=T["axis"], linewidth=0.8, zorder=3)
 
     pos = [p for _, p in labels]
     names = [n for n, _ in labels]
-    ax.set_xticks(pos); ax.set_xticklabels(names, fontsize=8, color=INK_2, rotation=45, ha="right")
-    ax.set_yticks(pos); ax.set_yticklabels(names, fontsize=8, color=INK_2)
+    ax.set_xticks(pos); ax.set_xticklabels(names, fontsize=8, color=T["ink2"], rotation=45, ha="right")
+    ax.set_yticks(pos); ax.set_yticklabels(names, fontsize=8, color=T["ink2"])
     ax.tick_params(length=0)
     for side in ax.spines.values():
-        side.set_color(AXIS)
+        side.set_color(T["axis"])
 
-    ax.set_title(title, fontsize=11.5, fontweight="bold", loc="left", pad=16, color=INK)
-    ax.text(0, 1.015, subtitle, transform=ax.transAxes, fontsize=9.5, color=INK_2, va="bottom")
+    ax.set_title(title, fontsize=11.5, fontweight="bold", loc="left", pad=16, color=T["ink"])
+    ax.text(0, 1.015, subtitle, transform=ax.transAxes, fontsize=9.5, color=T["ink2"], va="bottom")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -95,7 +103,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--data-dir", default="data/processed")
     p.add_argument("--lags", type=int, default=3)
     p.add_argument("--fdr", type=float, default=0.05)
+    p.add_argument("--theme", choices=sorted(THEMES), default="light",
+                   help="'site' uses the ozaghoinnovations.com palette.")
     args = p.parse_args(argv)
+
+    global T
+    T = THEMES[args.theme]
 
     path = Path(args.closes)
     if not path.exists():
@@ -127,8 +140,8 @@ def main(argv: list[str] | None = None) -> int:
 
     order, bounds, labels = sector_order(list(ret.columns))
     plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": SANS,
-                         "figure.facecolor": SURFACE, "axes.facecolor": SURFACE,
-                         "savefig.facecolor": SURFACE, "savefig.bbox": "tight"})
+                         "figure.facecolor": T["surface"], "axes.facecolor": T["surface"],
+                         "savefig.facecolor": T["surface"], "savefig.bbox": "tight"})
 
     fig, axes = plt.subplots(1, 2, figsize=(11.5, 6.2))
     panel(axes[0], raw.significant, order, bounds, labels, "Raw returns",
@@ -139,23 +152,24 @@ def main(argv: list[str] | None = None) -> int:
 
     fig.suptitle("Lead-lag links surviving multiple-testing correction, "
                  f"{len(ret.columns)} US equities",
-                 fontsize=13.5, fontweight="bold", x=0.5, y=1.06, color=INK)
+                 fontsize=13.5, fontweight="bold", x=0.5, y=1.06, color=T["ink"])
     fig.text(0.5, 1.005,
              f"Granger tests at {args.lags} lags on daily returns, "
              f"{ret.index.min().year}–{ret.index.max().year}; "
              f"Benjamini-Hochberg FDR q={args.fdr}. Row leads column.",
-             ha="center", fontsize=10, color=INK_2)
-    fig.legend(handles=[Patch(facecolor=LINK, label="Link survives FDR control")],
+             ha="center", fontsize=10, color=T["ink2"])
+    fig.legend(handles=[Patch(facecolor=T["link"], label="Link survives FDR control")],
                loc="lower center", frameon=False, fontsize=10, bbox_to_anchor=(0.5, -0.07),
-               labelcolor=INK_2)
+               labelcolor=T["ink2"])
     fig.text(0.5, -0.115,
              "Granger causality is predictive precedence, not structural causation. "
              "Removing one common factor eliminates "
              f"{100*(1 - clean.n_significant/max(raw.n_significant,1)):.0f}% of the apparent network.",
-             ha="center", fontsize=9, color=INK_2)
+             ha="center", fontsize=9, color=T["ink2"])
 
     out_dir = Path(args.out_dir); out_dir.mkdir(parents=True, exist_ok=True)
-    stem = out_dir / "fig4_leadlag"
+    suffix = "" if args.theme == "light" else f"_{args.theme}"
+    stem = out_dir / f"fig4_leadlag{suffix}"
     for ext in ("svg", "png", "pdf"):
         fig.savefig(stem.with_suffix(f".{ext}"), dpi=200)
     plt.close(fig)
