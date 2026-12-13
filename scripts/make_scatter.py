@@ -125,11 +125,11 @@ def main(argv: list[str] | None = None) -> int:
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     stem = out_dir / "fig3_day_vs_month"
-    for ext in ("svg", "png"):
+    for ext in ("svg", "png", "pdf"):
         fig.savefig(stem.with_suffix(f".{ext}"), dpi=200)
     plt.close(fig)
 
-    print(f"{stem}.svg / .png")
+    print(f"{stem}.svg / .png / .pdf")
     print(f"{int(is_semi.sum())} semis, {int((~is_semi).sum())} other, r = {r:+.3f}")
     return 0
 
