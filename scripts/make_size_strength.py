@@ -42,6 +42,8 @@ THEMES = {
                   axis="#c2c2c2", grid="#e7e7e7", mark="#257de0", fit="#191919"),
     "site": dict(surface="#ffffff", ink="#1c1a16", ink2="#6b6356",
                  axis="#cfc9bd", grid="#ece9e2", mark="#b07d1f", fit="#1c1a16"),
+    "paper": dict(surface="#ffffff", ink="#0a1f3d", ink2="#44546b",
+                  axis="#c9a227", grid="#e3e6ea", mark="#0a1f3d", fit="#c9a227"),
     "site_dark": dict(surface="#111827", ink="#f0ebe0", ink2="#9a9080",
                       axis="#39404f", grid="#222c42", mark="#c8933a", fit="#f0ebe0"),
 }

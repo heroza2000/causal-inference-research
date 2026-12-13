@@ -40,6 +40,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
 # Palette. Single-series charts, so one categorical slot plus chrome inks.
+FIG_HEIGHT = 4.6
 SURFACE = "#ffffff"
 INK = "#191919"
 INK_2 = "#666666"
@@ -112,7 +113,7 @@ def variance_explained(returns: pd.DataFrame, n: int = 10):
 
 
 def figure_comovement(series: pd.Series, n_names: int, window: int, out: Path) -> None:
-    fig, ax = plt.subplots(figsize=(9.5, 4.6))
+    fig, ax = plt.subplots(figsize=(9.5, FIG_HEIGHT))
     ax.grid(axis="y", zorder=0)
     ax.set_axisbelow(True)
 
@@ -178,7 +179,7 @@ def figure_comovement(series: pd.Series, n_names: int, window: int, out: Path) -
 
 
 def figure_variance(share: np.ndarray, n_names: int, n_days: int, out: Path) -> None:
-    fig, ax = plt.subplots(figsize=(9.5, 4.6))
+    fig, ax = plt.subplots(figsize=(9.5, FIG_HEIGHT))
     ax.grid(axis="y", zorder=0)
     ax.set_axisbelow(True)
 
@@ -200,7 +201,7 @@ def figure_variance(share: np.ndarray, n_names: int, n_days: int, out: Path) -> 
     ax.text(
         0, 1.035,
         f"{n_names} equities, {n_days:,} common trading days. "
-        "All 83 loadings on PC1 share one sign.",
+        f"All {n_names} loadings on PC1 share one sign.",
         transform=ax.transAxes, fontsize=10.5, color=INK_2, va="bottom",
     )
     ax.set_xticks(x)
@@ -224,8 +225,22 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--raw-dir", default="data/raw/prices")
     parser.add_argument("--closes", default=None, help="Optional wide close-price CSV.")
     parser.add_argument("--out-dir", default="figures")
+    parser.add_argument("--suffix", default="", help="Appended to output stems.")
+    parser.add_argument("--compact", action="store_true",
+                        help="Shorter figures, sized for a printed page.")
     parser.add_argument("--window", type=int, default=60)
+    parser.add_argument("--theme", choices=("site", "paper"), default="site",
+                        help="site: blue series on white. paper: navy series, "
+                             "matching the printed whitepaper template.")
     args = parser.parse_args(argv)
+
+    if args.compact:
+        global FIG_HEIGHT
+        FIG_HEIGHT = 3.6
+    if args.theme == "paper":
+        global SERIES, SERIES_SOFT, INK, INK_2, GRID
+        SERIES, SERIES_SOFT = "#0a1f3d", "#c9d0da"
+        INK, INK_2, GRID = "#0a1f3d", "#44546b", "#e3e6ea"
 
     style()
     out_dir = Path(args.out_dir)
@@ -235,16 +250,26 @@ def main(argv: list[str] | None = None) -> int:
         Path(args.closes) if args.closes else None, Path(args.raw_dir)
     )
     returns = np.log(closes).diff().dropna(how="all")
-    returns = returns.dropna(axis=1, thresh=int(0.5 * len(returns)))
+    # Keep the full decade by dropping short-history names, rather than keeping
+    # them and letting complete-case analysis truncate the window. The same rule
+    # is applied in make_leadlag.py so every figure describes one sample.
+    counts = returns.notna().sum()
+    keep = counts[counts == counts.max()].index
+    dropped = sorted(set(returns.columns) - set(keep))
+    returns = returns[keep].dropna()
     n_names = returns.shape[1]
+    print(f"{n_names} names with full history; dropped {len(dropped)}: "
+          f"{', '.join(dropped)}")
+    print(f"window {returns.index.min().date()} to {returns.index.max().date()}, "
+          f"{len(returns)} days")
 
     comove = rolling_comovement(returns, args.window)
-    figure_comovement(comove, n_names, args.window, out_dir / "fig1_comovement")
+    figure_comovement(comove, n_names, args.window, out_dir / f"fig1_comovement{args.suffix}")
     print(f"fig1_comovement: {len(comove)} points, "
           f"range {comove.min():.2f}-{comove.max():.2f}")
 
     share, (n_days, _) = variance_explained(returns)
-    figure_variance(share, n_names, n_days, out_dir / "fig2_variance")
+    figure_variance(share, n_names, n_days, out_dir / f"fig2_variance{args.suffix}")
     print(f"fig2_variance: PC1 {100*share[0]:.1f}%, "
           f"first three {100*share[:3].sum():.1f}%")
 

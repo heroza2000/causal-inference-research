@@ -51,6 +51,9 @@ THEMES = {
     "site": dict(surface="#ffffff", ink="#1c1a16", ink2="#6b6356",
                  axis="#cfc9bd", link="#b07d1f", empty="#f3f1ec"),
     # The page background itself, for a figure placed directly on it.
+    # Matches the printed whitepaper: navy marks, gold rules, white page.
+    "paper": dict(surface="#ffffff", ink="#0a1f3d", ink2="#44546b",
+                  axis="#c9a227", link="#0a1f3d", empty="#eef0f3"),
     "site_dark": dict(surface="#111827", ink="#f0ebe0", ink2="#9a9080",
                       axis="#39404f", link="#c8933a", empty="#1a2234"),
 }
@@ -109,6 +112,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--data-dir", default="data/processed")
     p.add_argument("--lags", type=int, default=3)
     p.add_argument("--fdr", type=float, default=0.05)
+    p.add_argument("--bare", action="store_true",
+                   help="Omit the in-figure title and footnote, for a paper "
+                        "where the caption carries them.")
     p.add_argument("--theme", choices=sorted(THEMES), default="light",
                    help="'site' uses the ozaghoinnovations.com palette.")
     args = p.parse_args(argv)
@@ -156,25 +162,30 @@ def main(argv: list[str] | None = None) -> int:
           "Market factor removed",
           f"{clean.n_significant} of {clean.n_tests:,} pairs ({100*clean.density:.1f}%)")
 
-    fig.suptitle("Lead-lag links surviving multiple-testing correction, "
-                 f"{len(ret.columns)} US equities",
-                 fontsize=13.5, fontweight="bold", x=0.5, y=1.06, color=T["ink"])
-    fig.text(0.5, 1.005,
-             f"Granger tests at {args.lags} lags on daily returns, "
-             f"{ret.index.min().year}–{ret.index.max().year}; "
-             f"Benjamini-Hochberg FDR q={args.fdr}. Row leads column.",
-             ha="center", fontsize=10, color=T["ink2"])
+    if not args.bare:
+        fig.suptitle("Lead-lag links surviving multiple-testing correction, "
+                     f"{len(ret.columns)} US equities",
+                     fontsize=13.5, fontweight="bold", x=0.5, y=1.06, color=T["ink"])
+        fig.text(0.5, 1.005,
+                 f"Granger tests at {args.lags} lags on daily returns, "
+                 f"{ret.index.min().year}–{ret.index.max().year}; "
+                 f"Benjamini-Hochberg FDR q={args.fdr}. Row leads column.",
+                 ha="center", fontsize=10, color=T["ink2"])
     fig.legend(handles=[Patch(facecolor=T["link"], label="Link survives FDR control")],
                loc="lower center", frameon=False, fontsize=10, bbox_to_anchor=(0.5, -0.07),
                labelcolor=T["ink2"])
-    fig.text(0.5, -0.115,
-             "Granger causality is predictive precedence, not structural causation. "
-             "Removing one common factor eliminates "
-             f"{100*(1 - clean.n_significant/max(raw.n_significant,1)):.0f}% of the apparent network.",
-             ha="center", fontsize=9, color=T["ink2"])
+    if not args.bare:
+        fig.text(0.5, -0.115,
+                 "Granger causality is predictive precedence, not structural causation. "
+                 "Removing one common factor eliminates "
+                 f"{100*(1 - clean.n_significant/max(raw.n_significant,1)):.0f}% "
+                 "of the apparent network.",
+                 ha="center", fontsize=9, color=T["ink2"])
 
     out_dir = Path(args.out_dir); out_dir.mkdir(parents=True, exist_ok=True)
     suffix = "" if args.theme == "light" else f"_{args.theme}"
+    if args.bare:
+        suffix += "_bare"
     stem = out_dir / f"fig4_leadlag{suffix}"
     for ext in ("svg", "png", "pdf"):
         fig.savefig(stem.with_suffix(f".{ext}"), dpi=200)
