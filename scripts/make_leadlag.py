@@ -45,8 +45,14 @@ SANS = ["system-ui", "DejaVu Sans", "Segoe UI", "Helvetica", "Arial"]
 THEMES = {
     "light": dict(surface="#ffffff", ink="#191919", ink2="#666666",
                   axis="#c2c2c2", link="#257de0", empty="#f2f2f2"),
-    "site": dict(surface="#111827", ink="#f0ebe0", ink2="#9a9080",
-                 axis="#39404f", link="#c8933a", empty="#1a2234"),
+    # Figures on ozaghoinnovations.com sit on white cards inside the dark
+    # page, so "site" is white. The brand gold #c8933a measures 2.73:1 on
+    # white, below the 3:1 floor; #b07d1f is the nearest step that clears it.
+    "site": dict(surface="#ffffff", ink="#1c1a16", ink2="#6b6356",
+                 axis="#cfc9bd", link="#b07d1f", empty="#f3f1ec"),
+    # The page background itself, for a figure placed directly on it.
+    "site_dark": dict(surface="#111827", ink="#f0ebe0", ink2="#9a9080",
+                      axis="#39404f", link="#c8933a", empty="#1a2234"),
 }
 T = THEMES["light"]
 
