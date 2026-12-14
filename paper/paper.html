@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Factor Structure and Apparent Causal Precedence in US Equity Returns</title>
+<link rel="stylesheet" href="paper.css">
+</head>
+<body>
+
+<div class="band">
+  <div class="inner">
+    <span class="org">OZAGHO INNOVATIONS LLC</span>
+    <span class="doc">Technical Whitepaper — Factor Structure and Causal Precedence (v1.1)</span>
+  </div>
+</div>
+
+<h1>Factor Structure and Apparent Causal Precedence in US Equity Returns</h1>
+<p class="subtitle">Ninety-Five Percent of a Daily Lead–Lag Network Is Shared Factor Exposure — a Reproducible Study of 78 Large-Capitalization US Equities, 2016–2026</p>
+<p class="byline">Hero Ozagho · Ozagho Innovations LLC, Irvine, California<br>
+ORCID 0009-0005-2220-325X · info@ozaghoinnovations.com · Version 1.1 — December 2026</p>
+<div class="rule"></div>
+
+<div class="abstract">
+<h2>Abstract</h2>
+<p>Lead–lag structure among equities is routinely reported as evidence that one security's returns carry information about another's, and such structure is increasingly used as the scaffolding for causal discovery systems. We show that on a ten-year daily panel of 78 large-capitalization US equities (2016-12-13 to 2026-12-11; 2,513 trading days) the overwhelming majority of that structure is an artifact of shared exposure to a single common factor. Granger tests at three lags, with Benjamini–Hochberg control of the false discovery rate at <em>q</em> = 0.05, identify 2,240 of 6,006 ordered pairs (37.3%) as significant on raw returns. Removing one principal component from the panel reduces this to 105 pairs (1.7%); removing two reduces it to 62 (1.0%). Ninety-five percent of the apparent network does not survive the removal of a single factor. We find the same pattern in a second statistic: across pairs, apparent causal strength correlates with company size (median dollar volume) at <em>r</em> = +0.254 (<em>p</em> = 0.025) on raw returns and at <em>r</em> = −0.004 (<em>p</em> = 0.972) once one factor is removed — the size relationship is, on this universe and by this method, fully accounted for by factor exposure. The panel's first principal component explains 37.7% of standardized return variance with all 78 loadings sharing one sign. We state plainly what these results do and do not establish: they characterize how much of a measured precedence network is attributable to common exposure, and they do not identify structural causation, which Granger tests cannot deliver. The analysis is supported by a 90-test suite, synthetic generators with known ground truth, and an automated lookahead audit; code and procedure are specified in full.</p>
+</div>
+
+<h2>1. Introduction</h2>
+<p>A lead–lag relationship between two securities is an attractive object. It is cheap to measure, it is directional, and it reads like a mechanism: if A's returns help predict B's, something appears to flow from A to B. Networks assembled from these relationships are now used as inputs to causal discovery systems, as features in cross-sectional models, and as narrative support for claims about information propagation through markets.</p>
+<p>The difficulty is that equity returns are dominated by common exposure. When a market-wide shock moves most names on the same day, any pair of names will appear related, and small differences in how quickly each name incorporates that shock will make the relationship appear directional. A test that measures predictive precedence between two series without conditioning on what they share will report a network whose edges are, in large part, the shadow of a single factor.</p>
+<p>This paper quantifies that effect on a specific universe with a specific method. The question is not whether factor exposure contaminates lead–lag measurement — that is well understood in principle — but how much of a concrete, FDR-controlled network it accounts for in practice. The answer on this panel is 95%, and the residue is small enough that its interpretation changes: 105 surviving pairs out of 6,006 is not a network, it is a short list.</p>
+<p>This paper makes three contributions. First, a quantified decomposition of an FDR-controlled daily lead–lag network into the portion attributable to one common factor and the portion that survives it. Second, a demonstration that a widely reported secondary finding — that larger companies lead smaller ones — has the same origin, vanishing from <em>r</em> = +0.254 to <em>r</em> = −0.004 under the same correction. Third, a fully specified and tested procedure, including an automated lookahead audit and synthetic generators with known ground truth, so that the result can be reproduced or refuted rather than taken on description.</p>
+
+<h2>2. Background and Related Work</h2>
+<p><strong>Predictive precedence.</strong> The test applied here is Granger's (1969): a series <em>X</em> Granger-causes <em>Y</em> if past values of <em>X</em> reduce the prediction error for <em>Y</em> beyond what <em>Y</em>'s own past achieves. The name is unfortunate. The test detects temporal precedence in a prediction, not intervention-invariant structure, and Granger himself was explicit about the distinction. We use the test for what it measures and call the result <em>apparent causal precedence</em> throughout.</p>
+<p><strong>Common factors.</strong> That equity returns load heavily on a small number of common components is among the oldest empirical regularities in finance, underpinning both the arbitrage pricing literature and the practice of risk decomposition. The residualisation step used here is deliberately the simplest available: a principal component removal, with no asset-pricing model imposed and no factor identity asserted.</p>
+<p><strong>Multiple comparisons.</strong> A panel of <em>n</em> names generates <em>n</em>(<em>n</em>−1) ordered pairs — 6,006 at <em>n</em> = 78. Reporting uncorrected significance at this scale produces a dense network from noise alone. We control the false discovery rate by the Benjamini–Hochberg procedure (1995), which is the appropriate instrument when the object of interest is the proportion of reported edges that are false rather than the probability of any false edge.</p>
+<p><strong>Causal discovery in finance.</strong> Recent work applies learned functional causal models to multi-stock movement prediction, notably CausalStock (Li et al., 2024), which recovers lag-dependent causal graphs from news and price data. Our scope is narrower and our method is classical; Section 7 states precisely what the comparison does and does not license.</p>
+
+<h2>3. Data</h2>
+
+<h3>3.1 Universe and Survivorship</h3>
+<p>The universe is a fixed list of 86 US-listed tickers spanning large-capitalization technology, the semiconductor supply chain, financials, healthcare, consumer, energy, and industrials. The list is held as a literal constant in the analysis package and is not re-derived from any index membership file, so repeated runs analyze the same names.</p>
+<p>This design carries survivorship bias and we state it rather than correcting it. The list was assembled from names trading in 2026 and therefore excludes companies that delisted, merged, or failed during the sample. Any statistic reported here describes the behaviour of names that survived to the end of the window. Because the paper's central claim concerns the <em>ratio</em> of raw to factor-adjusted network density — both measured on the identical panel — survivorship affects the level of each but is unlikely to drive the ratio. We make no claim that it does not affect it at all.</p>
+
+<h3>3.2 Sample Construction</h3>
+<p>Daily adjusted closing prices were retrieved for all 86 names; 84 returned usable histories. Returns are daily logarithmic differences of adjusted closes.</p>
+<p>Complete-case analysis across all 84 names would truncate the panel to the shortest available history — in this sample 460 observations, governed by a single recent listing. We therefore drop the six names whose histories do not span the full window (APP, CRWD, DOW, ONTO, SNDK, SPOT) and retain the decade for the remaining 78. This choice is stated because the alternative is silently destructive: keeping all names and taking complete cases would discard 82% of the available observations while appearing to analyze the larger universe. The same selection rule is applied to every figure in this paper, so all results describe one sample.</p>
+
+<table>
+  <caption>Table 1. Panel construction. The final panel is the input to every statistic reported in Section 5.</caption>
+  <thead><tr><th>Stage</th><th class="num">Names</th><th class="num">Trading days</th><th>Window</th></tr></thead>
+  <tbody>
+    <tr><td>Universe constant</td><td class="num">86</td><td class="num">—</td><td>—</td></tr>
+    <tr><td>Usable price history retrieved</td><td class="num">84</td><td class="num">—</td><td>—</td></tr>
+    <tr><td>Complete case across all 84 (rejected)</td><td class="num">84</td><td class="num">460</td><td>2025-02 – 2026-12</td></tr>
+    <tr class="total"><td>Short histories dropped (adopted)</td><td class="num">78</td><td class="num">2,513</td><td>2016-12-13 – 2026-12-11</td></tr>
+  </tbody>
+</table>
+
+<h3>3.3 Liquidity as a Size Proxy</h3>
+<p>Section 5.4 relates apparent causal strength to company size. We proxy size by median daily dollar volume over the sample rather than by market capitalization, because dollar volume is computable from the same price and volume series as the returns and requires no external fundamental data that would need its own point-in-time treatment.</p>
+<p>The proxy is imperfect and its direction of error is knowable: dollar volume conflates size with turnover, so a mid-capitalization name with heavy retail or derivative-driven activity ranks above a larger, quieter one. Across the 78 names the proxy spans $4 million (CAMT) to $16.6 billion (TSLA), a ratio of 4,140×, with a median of $602 million. The range is wide enough that a null result cannot be attributed to restriction of range.</p>
+
+<h2>4. Method</h2>
+
+<h3>4.1 Factor Residualisation</h3>
+<p>Returns are standardized per name, decomposed by singular value decomposition, and the first <em>k</em> principal component scores are projected out by least squares; residuals are rescaled to the original per-name standard deviations. The procedure imposes no asset-pricing model and attaches no economic identity to the removed components. We report results at <em>k</em> = 0, 1, and 2 so the reader can see the full decay rather than a single chosen specification.</p>
+
+<h3>4.2 Granger Tests and Multiple-Comparison Control</h3>
+<p>For each ordered pair we fit a restricted regression of the target on three of its own lags and an unrestricted regression adding three lags of the source, and compute the standard <em>F</em> statistic on the reduction in residual sum of squares. Three lags were fixed in advance and not tuned; no lag search was performed, and we report no result selected from a sweep.</p>
+<p>The 6,006 resulting <em>p</em>-values are passed to the Benjamini–Hochberg procedure at <em>q</em> = 0.05. All densities reported in Section 5.3 are post-correction. Uncorrected counts are not reported because they are not interpretable at this scale.</p>
+
+<h3>4.3 Leakage Control and the Validation Spine</h3>
+<p>Every derived feature in the package is computed from trailing windows only. The property is enforced rather than asserted, by an automated audit that performs two independent checks. First, truncate-and-compare: the feature matrix is recomputed on each of a series of progressively truncated price histories, and any column whose value at a given date changes when future rows are withheld is reported as a violation. Second, a final-row producibility rule: a feature that cannot be computed for the last available date is reported as a violation, since a feature that silently requires one future observation will pass a naive truncation test while being unusable in production.</p>
+<p>Correctness is anchored by synthetic generators with known ground truth. A generator emits panels with injected treatment effects and injected lead–lag edges of specified magnitude; estimators are required to recover the planted effect within tolerance and the audit is required to flag deliberately leaked columns. This spine is what distinguishes a result from a plausible number: a pipeline that recovers a known answer on synthetic data and reports a null on real data is making a different claim than one that has only ever seen real data.</p>
+
+<h3>4.4 Computing Environment</h3>
+<p>The analysis was executed on a single workstation: Python 3.13 under Ubuntu on WSL2, with NumPy 2.5, pandas 3.0, SciPy 1.18, scikit-learn 1.9, and Matplotlib 3.11. The workstation carries an NVIDIA GeForce RTX 5090 (Blackwell architecture, liquid-cooled), which supports the firm's model-training work but is <em>not</em> used by any computation reported in this paper.</p>
+<p>We state this because it bears on reproducibility rather than on capability. The entire study — 6,006 Granger regressions at each of three residualisation levels, the decomposition, and the full test suite — completes in seconds on CPU. No GPU, no cluster, and no commercial data subscription is required to reproduce, verify, or refute any number reported here.</p>
+
+<h2>5. Results</h2>
+
+<h3>5.1 Factor Structure</h3>
+<p>The first principal component of the standardized return panel explains 37.7% of total variance. The second explains 9.3% and the third 4.4%; the first three together explain 51.4%. All 78 loadings on the first component share a single sign, which is the signature of a market-wide component rather than a sector or style contrast.</p>
+
+<figure>
+  <img src="../figures/fig2_variance_paper.png" alt="Bar chart of variance explained by principal component">
+  <figcaption><span class="lbl">Figure 1.</span> Share of standardized daily return variance explained by each principal component, 78 equities over 2,513 common trading days. The first component accounts for 37.7% and all 78 of its loadings share one sign. Descriptive statistic of the sample, not a causal claim.</figcaption>
+</figure>
+
+<h3>5.2 Time Variation in Comovement</h3>
+<p>Common exposure is not constant. The mean pairwise correlation computed on a rolling 60-day window ranges from 0.09 to 0.76 across the sample, with a median of 0.27. The maximum occurs on 2020-03-18, at the height of the pandemic drawdown; the minimum occurs in September 2026. The most recent reading is 0.24.</p>
+<p>This variation matters for the interpretation of Section 5.3. The 95% reduction we report is an average over a decade in which the strength of the common component varied by a factor of eight. We have not estimated the network separately by regime, and the stability of the reduction across regimes is an open question this paper does not settle.</p>
+
+<figure>
+  <img src="../figures/fig1_comovement_paper.png" alt="Time series of rolling mean pairwise correlation">
+  <figcaption><span class="lbl">Figure 2.</span> Mean pairwise correlation of daily returns on a rolling 60-day window, sampled every fifth trading day. The dispersion of this statistic over the sample is the reason the factor adjustment in Section 5.3 cannot be treated as a single fixed correction.</figcaption>
+</figure>
+
+<h3>5.3 The Lead–Lag Network</h3>
+<p>On raw returns, 2,240 of 6,006 ordered pairs (37.3%) are significant after FDR control. Removing a single principal component reduces this to 105 pairs (1.7%). Removing two reduces it to 62 (1.0%).</p>
+
+<table>
+  <caption>Table 2. Significant ordered pairs by residualisation level. Granger tests at three lags, Benjamini–Hochberg FDR control at <em>q</em> = 0.05, identical panel at every level.</caption>
+  <thead><tr><th>Components removed</th><th class="num">Significant pairs</th><th class="num">Of 6,006</th><th class="num">Retained vs. raw</th></tr></thead>
+  <tbody>
+    <tr><td>None (raw returns)</td><td class="num">2,240</td><td class="num">37.3%</td><td class="num">100.0%</td></tr>
+    <tr><td>One</td><td class="num">105</td><td class="num">1.7%</td><td class="num">4.7%</td></tr>
+    <tr class="total"><td>Two</td><td class="num">62</td><td class="num">1.0%</td><td class="num">2.8%</td></tr>
+  </tbody>
+</table>
+
+<div class="keyfinding">
+<p><strong>Principal finding.</strong> Ninety-five percent of the apparent lead–lag network does not survive the removal of one common factor. The dense directed graph measured on raw returns is, in the main, a representation of shared market exposure rather than of pairwise information transmission.</p>
+</div>
+
+<p>The 105 surviving pairs are a different kind of object from the 2,240. At this density the appropriate treatment is a short list to be examined individually — for sector adjacency, supply-chain relation, or index-mechanical linkage — not a network to be embedded, visualized as a graph, or fed to a downstream model as structure. We do not in this paper assert an interpretation for any individual surviving pair.</p>
+
+<figure>
+  <img src="../figures/fig4_leadlag_paper_bare.png" alt="Two adjacency matrices of significant lead-lag links, raw and factor-removed">
+  <figcaption><span class="lbl">Figure 3.</span> Lead–lag links surviving FDR control, 78 US equities, 2016–2026. Row leads column. Left: raw returns, 2,240 of 6,006 pairs. Right: one common factor removed, 105 of 6,006. Names are ordered by sector. Granger causality is predictive precedence, not structural causation.</figcaption>
+</figure>
+
+<h3>5.4 Apparent Causal Strength and Company Size</h3>
+<p>A frequently reported secondary result is that larger companies lead smaller ones. The panel reproduces it on raw returns and then loses it under the same correction applied in Section 5.3.</p>
+<p>Defining each name's apparent causal strength as its count of outgoing significant links, strength correlates with median dollar volume at <em>r</em> = +0.254 (<em>p</em> = 0.025; Spearman <em>ρ</em> = +0.274) on raw returns. With one component removed, the same statistic is <em>r</em> = −0.004 (<em>p</em> = 0.972; Spearman <em>ρ</em> = −0.047).</p>
+
+<table>
+  <caption>Table 3. Correlation between a name's outgoing link count and its median dollar volume, by residualisation level.</caption>
+  <thead><tr><th>Specification</th><th class="num">Links</th><th class="num">Pearson <em>r</em></th><th class="num"><em>p</em></th><th class="num">Spearman <em>ρ</em></th></tr></thead>
+  <tbody>
+    <tr><td>Raw returns</td><td class="num">2,240</td><td class="num">+0.254</td><td class="num">0.025</td><td class="num">+0.274</td></tr>
+    <tr class="total"><td>One factor removed</td><td class="num">105</td><td class="num">−0.004</td><td class="num">0.972</td><td class="num">−0.047</td></tr>
+  </tbody>
+</table>
+
+<p>The null is not a power artifact of a restricted sample. The size proxy spans 4,140× across the 78 names (Section 3.3), which is ample range to detect a relationship of the magnitude observed on raw returns. The straightforward reading is that larger names load more heavily on the common component, and that a measurement which does not condition on that component will attribute the consequence to size.</p>
+
+<figure>
+  <img src="../figures/fig5_size_strength_paper.png" alt="Scatter of apparent causal strength against median dollar volume, before and after factor removal">
+  <figcaption><span class="lbl">Figure 4.</span> Outgoing significant links against median daily dollar volume (log scale), before and after removing one common factor. The positive relationship visible on raw returns is absent in the adjusted panel.</figcaption>
+</figure>
+
+<h2>6. Validation</h2>
+<p>The analysis package carries 90 automated tests, all passing at the time of writing, covering data loading and alignment, feature construction, the lookahead audit, the estimators, the universe constant, and the lead–lag procedure. Three classes of check support the results above.</p>
+<ul>
+<li><strong>Recovery on synthetic data.</strong> Panels are generated with planted treatment effects and planted directed edges; estimators are required to recover them within tolerance. A procedure that cannot find a known effect is not evidence of its absence elsewhere.</li>
+<li><strong>Deliberate-leak detection.</strong> The audit is run against columns constructed to leak future information and is required to flag them. During development this suite caught a real defect in which a volume z-score became undefined for a constant-volume series and the surrounding step silently discarded the affected name.</li>
+<li><strong>Universe isolation.</strong> The ticker constant is enforced by test to import nothing, so the analysis sample cannot drift as a side effect of a change elsewhere in the package.</li>
+</ul>
+
+<h2>7. Relation to Prior Causal Discovery Work</h2>
+<p>CausalStock (Li et al., 2024) learns a lag-dependent causal graph over equities from news and price data using a functional causal model with a denoised news encoder, and reports results on UK and Chinese universes. Our method is classical Granger testing with principal component residualisation, on a US large-capitalization universe, with a liquidity-based size proxy.</p>
+<p>These results therefore do not refute that work, and we do not present them as doing so. What they establish is narrower and, we think, more useful: on this universe, with this method, a measured precedence network and its size relationship are both overwhelmingly attributable to a single common factor. The implication for any causal discovery system operating on equity returns — learned or classical — is that the burden is on the system to demonstrate that what it has recovered is not the same shadow. A method that reports a dense graph on raw returns and does not report what survives factor adjustment has not met that burden.</p>
+
+<h2>8. Relation to the Unified Consensus Ranking Engine</h2>
+<p>This study is the first published output of the research program referenced as in preparation in our companion whitepaper on the Unified Consensus Ranking Engine (Ozagho, 2026). The two address different questions and are complementary by design. UCRE answers a cross-sectional question — which securities a diverse model consensus favours, and on what pillar evidence. The research reported here addresses a structural one: whether directional relationships measured between securities reflect transmission or shared exposure.</p>
+<p>The finding has a direct bearing on the ranking engine's governance posture. A consensus system whose components are trained on overlapping data can manufacture false conviction; the result above is a quantified instance of the same hazard in a different measurement. We report it against our own interest in a dense, interpretable network because a research program that publishes only its affirmative findings cannot be audited.</p>
+
+<h2>9. Limitations</h2>
+<p>We state these plainly, in descending order of how much they constrain the conclusion.</p>
+<ul>
+<li><strong>Granger tests do not identify structural causation.</strong> Every network reported here, before and after adjustment, measures predictive precedence. The 105 surviving pairs are not established causal relationships; they are relationships not explained by one common factor.</li>
+<li><strong>Survivorship bias is present and uncorrected</strong> (Section 3.1). The panel consists of names that survived to 2026.</li>
+<li><strong>Linear, fixed-lag specification.</strong> Three lags, linear regression, no interaction or non-linear terms. Non-linear or longer-horizon transmission would not be detected, and its absence here is not evidence of its absence in general.</li>
+<li><strong>A single factor-removal method.</strong> Principal component residualisation is one choice among several; a formal factor model with specified risk factors could yield a different residual network.</li>
+<li><strong>Regime stability untested.</strong> Comovement varied eightfold over the sample (Section 5.2); the 95% reduction is a decade average and has not been estimated by sub-period.</li>
+<li><strong>Daily frequency only.</strong> Intraday lead–lag structure is a distinct phenomenon on which this study is silent.</li>
+<li><strong>Liquidity is an imperfect size proxy</strong> (Section 3.3), conflating size with turnover.</li>
+<li><strong>Single universe.</strong> 78 US large-capitalization names. Generalization to small capitalizations, other markets, or other asset classes is untested.</li>
+</ul>
+
+<h2>10. Reproducibility</h2>
+<p>The result rests on four fixed decisions, all stated above and none tuned: the universe constant, the short-history exclusion rule, three Granger lags, and FDR control at <em>q</em> = 0.05. Prices are retrieved from a public source, cached locally, and reused on subsequent runs so a rerun analyzes identical inputs.</p>
+<p>The figures and tables in this paper are produced by scripts in the analysis package and were regenerated from the cached panel immediately before publication; no number in this document was transcribed from an earlier run. Software versions are given in Section 4.4. The analysis package is released at <code>https://github.com/heroza2000/causal-inference-research</code> under the MIT licence. The daily price bars are third-party data and are not redistributed; the repository contains the fetch script, and the test suite runs against synthetic designs with known ground truth and needs neither the bars nor a network.</p>
+
+<h2>11. Conclusion</h2>
+<p>A dense directed network can be measured between equity returns, survive correction for multiple comparisons, and still be almost entirely an artifact of what the securities have in common. On this panel the figure is 95%, and a secondary finding relating causal strength to company size collapses under the same adjustment from <em>r</em> = +0.254 to <em>r</em> = −0.004.</p>
+<p>The practical consequence is a reporting standard rather than a new method. Any lead–lag network offered as evidence of information transmission should be accompanied by the count that survives factor adjustment, because on this evidence that count may be a twentieth of the headline. The adjustment is inexpensive — it costs one singular value decomposition and runs in seconds on a laptop — and the alternative is to build on structure that is not there.</p>
+
+<div class="refs">
+<h2>References</h2>
+<p>Benjamini, Y., &amp; Hochberg, Y. (1995). Controlling the false discovery rate: A practical and powerful approach to multiple testing. <em>Journal of the Royal Statistical Society, Series B</em>, 57(1), 289–300.</p>
+<p>Chernozhukov, V., Chetverikov, D., Demirer, M., Duflo, E., Hansen, C., Newey, W., &amp; Robins, J. (2018). Double/debiased machine learning for treatment and structural parameters. <em>The Econometrics Journal</em>, 21(1), C1–C68.</p>
+<p>Granger, C. W. J. (1969). Investigating causal relations by econometric models and cross-spectral methods. <em>Econometrica</em>, 37(3), 424–438.</p>
+<p>Li, S., et al. (2024). CausalStock: Deep end-to-end causal discovery for news-driven multi-stock movement prediction. <em>NeurIPS 2024</em>. arXiv:2411.06391.</p>
+<p>Ozagho, H. (2026). The Unified Consensus Ranking Engine: A multi-signal equity scoring system for equity intelligence &mdash; two defects closed, one opened, and what a single commit did to the macro factor. SSRN Working Paper 7822998, v1.3. https://ssrn.com/abstract=7822998</p>
+</div>
+
+<p class="note"><strong>AI use.</strong> Analysis code, figures and manuscript drafting for this paper were produced with AI assistance (Claude, Anthropic). The author designed the study, specified the method and sample rules, verified every reported statistic against the source data, and takes full responsibility for the content.</p>
+
+<p class="note" style="border-top:none;margin-top:6pt"><strong>Disclosure.</strong> This paper is a research report. It is not investment advice, and it makes no claim about the profitability of any strategy. No outside funding supported the work. The author is the founder of Ozagho Innovations LLC, which develops the systems referenced in Section 8.</p>
+
+</body>
+</html>

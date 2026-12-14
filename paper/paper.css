@@ -1,0 +1,225 @@
+/* Ozagho Innovations technical whitepaper template.
+   Colours sampled from the UCRE v1.0 paper: navy #0a1f3d, gold rule #c9a227.
+   Body is Times New Roman, falling back to Liberation Serif, which is
+   metric-compatible. */
+
+@page {
+  size: letter;
+  margin: 1.05in 1.0in 0.95in 1.0in;
+
+  @bottom-left {
+    content: "© 2026 Ozagho Innovations LLC · ozaghoinnovations.com";
+    font-family: "Liberation Sans", Arial, sans-serif;
+    font-size: 7.5pt;
+    color: #5a6472;
+    vertical-align: top;
+    padding-top: 7pt;
+    border-top: 1.2pt solid #c9a227;
+    width: 100%;
+  }
+  @bottom-right {
+    content: "Page " counter(page);
+    font-family: "Liberation Sans", Arial, sans-serif;
+    font-size: 7.5pt;
+    color: #5a6472;
+    vertical-align: top;
+    padding-top: 7pt;
+    border-top: 1.2pt solid #c9a227;
+    text-align: right;
+    white-space: nowrap;
+    width: 0.8in;
+  }
+}
+
+
+html {
+  font-family: "Times New Roman", "Liberation Serif", serif;
+  font-size: 10.5pt;
+  line-height: 1.42;
+  color: #000000;
+  hyphens: auto;
+}
+
+body { margin: 0; }
+
+p {
+  margin: 0 0 7pt 0;
+  text-align: justify;
+}
+
+/* ---------- running header ---------- */
+.band {
+  position: fixed;
+  top: -1.05in;
+  left: -1.0in;
+  right: -1.0in;
+  height: 0.62in;
+  background: #0a1f3d;
+  border-bottom: 3pt solid #c9a227;
+}
+.band .inner {
+  position: absolute;
+  left: 1.0in;
+  right: 1.0in;
+  top: 0.21in;
+  font-family: "Liberation Sans", Arial, sans-serif;
+}
+.band .org {
+  float: left;
+  font-size: 9.5pt;
+  font-weight: 700;
+  letter-spacing: 0.4pt;
+  color: #ffffff;
+}
+.band .doc {
+  float: right;
+  font-size: 8pt;
+  color: #d6dbe3;
+}
+
+/* ---------- title block ---------- */
+h1 {
+  font-family: "Liberation Sans", Arial, sans-serif;
+  font-size: 19pt;
+  font-weight: 700;
+  color: #0a1f3d;
+  margin: 0 0 6pt 0;
+  line-height: 1.2;
+}
+.subtitle {
+  font-family: "Liberation Sans", Arial, sans-serif;
+  font-size: 10.5pt;
+  color: #44546b;
+  margin: 0 0 4pt 0;
+  text-align: left;
+  line-height: 1.35;
+}
+.byline {
+  font-family: "Liberation Sans", Arial, sans-serif;
+  font-size: 9.5pt;
+  color: #44546b;
+  margin: 0;
+  text-align: left;
+  line-height: 1.35;
+}
+.rule {
+  border-bottom: 1.6pt solid #c9a227;
+  margin: 12pt 0 16pt 0;
+}
+
+/* ---------- headings ---------- */
+h2 {
+  font-family: "Liberation Sans", Arial, sans-serif;
+  font-size: 12.5pt;
+  font-weight: 700;
+  color: #0a1f3d;
+  margin: 15pt 0 6pt 0;
+  page-break-after: avoid;
+}
+h3 {
+  font-family: "Liberation Sans", Arial, sans-serif;
+  font-size: 10.5pt;
+  font-weight: 700;
+  color: #8a7227;
+  margin: 11pt 0 4pt 0;
+  page-break-after: avoid;
+}
+h2:first-of-type { margin-top: 0; }
+
+/* ---------- tables ---------- */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 8pt 0 10pt 0;
+  font-size: 9.5pt;
+  page-break-inside: avoid;
+}
+caption {
+  caption-side: bottom;
+  font-family: "Liberation Sans", Arial, sans-serif;
+  font-size: 8pt;
+  color: #44546b;
+  text-align: left;
+  padding-top: 5pt;
+}
+th {
+  font-family: "Liberation Sans", Arial, sans-serif;
+  font-size: 8.5pt;
+  font-weight: 700;
+  color: #0a1f3d;
+  text-align: left;
+  border-bottom: 1pt solid #0a1f3d;
+  padding: 4pt 7pt 4pt 0;
+}
+td {
+  padding: 3.5pt 7pt 3.5pt 0;
+  border-bottom: 0.4pt solid #cfd5dd;
+  vertical-align: top;
+}
+td.num, th.num { text-align: right; padding-right: 14pt; }
+tr.total td { font-weight: 700; border-bottom: 1pt solid #0a1f3d; }
+
+/* ---------- figures ---------- */
+figure {
+  margin: 8pt 0 10pt 0;
+  page-break-inside: avoid;
+  text-align: center;
+}
+figure img { width: 90%; }
+figcaption {
+  font-family: "Liberation Sans", Arial, sans-serif;
+  font-size: 8pt;
+  color: #44546b;
+  text-align: left;
+  padding-top: 5pt;
+  line-height: 1.35;
+}
+figcaption .lbl { font-weight: 700; color: #0a1f3d; }
+
+/* ---------- misc ---------- */
+ul { margin: 4pt 0 8pt 0; padding-left: 16pt; }
+li { margin-bottom: 3pt; text-align: justify; }
+code, pre {
+  font-family: "Liberation Mono", "Courier New", monospace;
+  font-size: 8.5pt;
+}
+pre {
+  background: #f4f5f7;
+  border-left: 2pt solid #c9a227;
+  padding: 6pt 9pt;
+  margin: 7pt 0 9pt 0;
+  line-height: 1.4;
+  page-break-inside: avoid;
+}
+.abstract p { font-size: 10pt; }
+.refs p {
+  font-size: 9pt;
+  text-indent: -18pt;
+  padding-left: 18pt;
+  margin-bottom: 5pt;
+  text-align: left;
+}
+.note {
+  font-size: 9pt;
+  color: #44546b;
+  border-top: 0.6pt solid #cfd5dd;
+  padding-top: 7pt;
+  margin-top: 12pt;
+}
+.keyfinding {
+  background: #f7f4e9;
+  border-left: 2.5pt solid #c9a227;
+  padding: 7pt 10pt;
+  margin: 9pt 0 11pt 0;
+  page-break-inside: avoid;
+}
+.keyfinding p { margin: 0; }
+strong { font-weight: 700; }
+
+/* Long tables may break across pages; the header repeats. */
+table.long { page-break-inside: auto; }
+table.long thead { display: table-header-group; }
+table.long tr { page-break-inside: avoid; }
+
+/* A hyphenated URL is not a URL. */
+code { hyphens: none; -webkit-hyphens: none; overflow-wrap: anywhere; word-break: normal; }
