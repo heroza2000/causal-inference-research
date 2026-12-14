@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "If you use this software or its results, please cite both the software and the paper."
+title: "Causal Inference Research: an estimator toolkit validated against known ground truth"
+abstract: >-
+  A causal inference toolkit whose organising rule is that an estimator is not
+  believed until it has recovered a known effect from synthetic data. Includes
+  backdoor and AIPW estimators, lookahead and overlap diagnostics, supervised
+  alignment that keeps the target strictly ahead of the features, and the
+  factor-residualisation and lead-lag analysis used in the companion paper.
+type: software
+authors:
+  - family-names: Ozagho
+    given-names: Hero
+    orcid: "https://orcid.org/0009-0005-2220-325X"
+    affiliation: "Ozagho Innovations, LLC"
+    email: heroza2000@yahoo.com
+version: "1.0.0"
+date-released: "2026-12-13"
+license: MIT
+keywords:
+  - causal inference
+  - average treatment effect
+  - lookahead bias
+  - factor residualisation
+  - Granger causality
+  - reproducibility
+preferred-citation:
+  type: article
+  title: "Factor Structure and Apparent Causal Precedence in US Equity Returns"
+  authors:
+    - family-names: Ozagho
+      given-names: Hero
+      orcid: "https://orcid.org/0009-0005-2220-325X"
+      affiliation: "Ozagho Innovations, LLC"
+  year: 2026
+  month: 12
+  journal: "SSRN Working Paper"
+  number: "7822378"
+  url: "https://ssrn.com/abstract=7822378"

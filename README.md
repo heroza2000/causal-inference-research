@@ -7,6 +7,49 @@ not evidence of anything.** Observational data cannot tell you that your
 estimator is wrong. Synthetic data with a known effect can, so that is where
 every method here starts.
 
+## Availability and citation
+
+This repository is the package referenced by the paper:
+
+> H. Ozagho, "Factor Structure and Apparent Causal Precedence in US Equity
+> Returns," SSRN Working Paper 7822378, December 2026.
+> https://ssrn.com/abstract=7822378
+
+`CITATION.cff` carries machine-readable citation metadata. The code is MIT
+licensed; the paper itself is CC BY-NC-ND.
+
+### What is and is not here
+
+**Here:** the estimators, the synthetic generators with known ground-truth
+effects, the diagnostics, the supervised alignment, the figure and analysis
+scripts, and the test suite. The tests need no network and no data — they run
+against synthetic designs whose true effect is set by construction, which is
+the part of this project that can be checked by anyone immediately.
+
+**Not here, deliberately:** price bars, intermediate panels, generated tables
+and figures. `.gitignore` keeps inputs and outputs out on the principle stated
+in its own comments — inputs are reproducible from code plus a source, outputs
+are reproducible from inputs, and a cloud-synced folder full of regenerated
+CSVs is miserable to work in.
+
+The practical consequence is worth stating rather than leaving to be
+discovered: **the paper's figures and tables cannot be rebuilt from this
+repository alone.** You need the bars first.
+
+```bash
+python scripts/fetch_prices.py --period 10y     # writes data/raw/prices/
+python scripts/make_figures.py --theme paper
+```
+
+The bars come from a third-party source whose redistribution terms are not
+clearly permissive, which is why they are fetched rather than shipped. Bars
+fetched at a later date extend the panel and shift the final window, so a
+regenerated figure will differ from the published one in its last window.
+
+A companion study shares this universe and this bar cache:
+[masint-research](https://github.com/heroza2000/masint-research),
+SSRN 7823378.
+
 ## Quick start
 
 ```bash
